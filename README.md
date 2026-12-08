@@ -18,7 +18,7 @@ We evaluated OverTorch by training **Pangu-Weather**, a global weather forecasti
 
 ## Modified Modules
 
-| Module | Role |
+| Module | Key Changes |
 | --- | --- |
 | [`saved_variable.cpp`](torch/csrc/autograd/saved_variable.cpp) | Activation offloading, retention, and prefetching |
 | [`saved_variable.h`](torch/csrc/autograd/saved_variable.h) | Saved activation state in autograd |
