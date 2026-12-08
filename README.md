@@ -5,11 +5,13 @@
 
 ## Overview
 
-Deep learning (DL) models increasingly process large input samples to capture finer details and broader context, improving model accuracy. However, training on these inputs generates large intermediate activations that can exhaust GPU memory even when the model parameters fit on the device. Although offloading these activations to CPU memory relieves this pressure, frequent transfers and synchronization during the forward and backward passes can stall computation.
+OverTorch is a pattern-aware activation management framework for training deep learning models with large input samples on HPC systems. Even when the model parameters fit on a GPU, a single input can generate more activations than the device can hold. Offloading activations to host memory relieves this pressure, but restoring them on demand can stall the backward pass. OverTorch manages these transfers at the level of individual saved activations.
 
-To address this challenge, we present OverTorch, a pattern-aware activation management framework for HPC systems. Specifically, OverTorch first selectively offloads large activations to host memory while overlapping transfers with computation. Second, OverTorch exploits the repeated backward activation access pattern to prefetch offloaded activations ahead of demand and retain early-accessed activations in GPU memory. Finally, OverTorch provides dynamic resource control to tailor activation management to the underlying hardware resources and workload characteristics.
+- **Selective offloading and asynchronous transfers** keep small activations on the GPU and move selected larger ones to host memory on a dedicated CUDA stream, overlapping transfers with computation.
+- **Pattern-aware prefetching and GPU retention** use the recorded backward access order to keep activations needed first on the GPU and restore later activations ahead of use.
+- **Dynamic resource control** uses activation sizes observed in the first training iteration and available memory to set the offload threshold and memory budgets.
 
-We evaluate OverTorch on a real-world weather forecasting workload using up to 128 GPUs on a leadership-scale supercomputer. Our evaluation results show that OverTorch outperforms the native offloading mechanism of PyTorch and a state-of-the-art activation recomputation baseline by up to 2.08× and 1.15×, respectively.
+We implemented OverTorch in the C++ autograd engine of **PyTorch 2.6.0**, modifying approximately **1,000 lines of code**. We evaluated it on **Pangu-Weather**, a global weather forecasting model trained on ERA5 data, using up to **128 GPUs** on a leadership-scale supercomputer. Across the evaluated node counts, OverTorch achieved second-epoch speedups of up to **2.08×** over PyTorch's native activation offloading and **1.15×** over TorchTitan's activation recomputation component.
 
 ## Key Features
 
