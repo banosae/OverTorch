@@ -11,7 +11,7 @@ OverTorch is a pattern-aware activation management framework for training deep l
 - **Pattern-aware prefetching and GPU retention** use the recorded backward access order to keep activations needed first on the GPU and restore later activations ahead of use.
 - **Dynamic resource control** uses activation sizes observed in the first training iteration and available memory to set the offload threshold and memory budgets.
 
-We implemented OverTorch in the C++ autograd engine of **PyTorch 2.6.0**, modifying approximately **1,000 lines of code**. We evaluated it by training a **real-world scientific DL model** for global weather forecasting on ERA5 data using up to **128 GPUs** on a leadership-scale supercomputer. Across the evaluated node counts, OverTorch achieved second-epoch speedups of up to **2.08×** over PyTorch's native activation offloading and **1.15×** over TorchTitan's activation recomputation component.
+We implemented OverTorch in the C++ autograd engine of **PyTorch 2.6.0**, modifying approximately **1,000 lines of code**. We evaluated it by training a **real-world scientific DL model** for global weather forecasting on ERA5 data using up to **128 GPUs** on a leadership-scale supercomputer. Across the evaluated node counts, OverTorch achieved second-epoch speedups of up to **2.79×** over PyTorch's native activation offloading and **1.63×** over TorchTitan's activation recomputation component.
 
 ## Key Features
 
