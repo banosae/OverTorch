@@ -1,28 +1,34 @@
 # OverTorch
 
 **OverTorch: Pattern-Aware Activation Management for Deep Learning Training on HPC Systems**<br>
-**(Submitted CCGrid'27)**
+(Submitted CCGrid'27)
 
 ## Overview
 
-A single large input can generate more activations than a GPU can hold, even when the model parameters fit. OverTorch extends PyTorch 2.6.0 to manage the activations that autograd saves for the backward pass. It uses activation size to decide what to offload and the observed backward access order to decide what to keep or restore ahead of use.
+OverTorch is an activation management framework for training with large input samples on HPC systems. A single input can generate more intermediate activations than the GPU can hold, even when the model parameters fit. OverTorch coordinates which activations to keep on the GPU, which to offload to host memory, and when to restore them for the backward pass.
 
-## Key features
+OverTorch extends the C++ autograd engine of **PyTorch 2.6.0**. On Pangu-Weather with ERA5 inputs (0.25° resolution, 721 × 1440 grid points), we evaluate OverTorch on **1–64 nodes (2–128 NVIDIA A100 GPUs)**. Across these configurations, OverTorch achieves second-epoch speedups of up to **2.08×** over native PyTorch activation offloading, **1.15×** over TorchTitan's activation recomputation component, **1.64×** over PyTorch activation recomputation, and **9.01×** over CUDA Unified Virtual Memory.
 
-- **Selective activation offloading.** Small activations stay on the GPU. Eligible larger activations can move to host memory through reusable pinned buffers, with dedicated CUDA streams allowing copies to overlap computation.
-- **Pattern-aware prefetching.** OverTorch records the order in which backward operators request activations during the first epoch. In later epochs, it uses this order to start restoring upcoming activations before their consumers need them.
-- **GPU activation retention.** OverTorch keeps activations needed early in the backward pass in their original GPU storage. This avoids a host round trip at the forward–backward boundary, where little computation is available to hide a transfer.
+## Key Features
 
-## Evaluation
+- **Selective Activation Offloading** keeps small activations on the GPU and offloads eligible larger activations to host memory.
+- **Asynchronous Transfers** use dedicated CUDA streams and reusable pinned host buffers to overlap copies with computation.
+- **Pattern-Aware Activation Scheduling** uses the observed backward request order to prefetch offloaded activations and retain those needed early in the backward pass.
+- **Dynamic Resource Control** selects settings after the first training iteration based on observed activation sizes and available memory.
 
-The paper evaluates Pangu-Weather on ERA5 weather data at 0.25° resolution (721 × 1440 grid points), using two NVIDIA A100 80 GB GPUs per node. The table reports the largest speedup over each baseline across 1–64 nodes (2–128 GPUs), measured by second-epoch runtime.
+## Modified Components
 
-| Baseline | Maximum speedup |
-| --- | ---: |
-| PyTorch native activation offloading | 2.08× |
-| PyTorch activation recomputation | 1.64× |
-| TorchTitan activation recomputation component | 1.15× |
-| CUDA Unified Virtual Memory | 9.01× |
+- **Memory–Transfer-Aware Selective Activation Offloading (§III-A)** applies a size threshold to individual saved activations during the forward pass.
+- **Asynchronous Transfer Pipeline (§III-B)** coordinates device-to-host and host-to-device copies with CUDA events.
+- **Pattern-Aware Activation Scheduling (§III-C)** records backward requests during the first epoch and reuses their order to schedule prefetches and keep selected activations in their original GPU storage.
+- **Dynamic Resource Control (§III-D)** provides manual settings and a calibration mode for choosing memory budgets and prefetch settings.
+
+## Modified Modules
+
+- [`saved_variable.cpp`](torch/csrc/autograd/saved_variable.cpp) and [`saved_variable.h`](torch/csrc/autograd/saved_variable.h) extend the paths that save and restore activations.
+- [`overtorch/_runtime.py`](overtorch/_runtime.py) provides the training-step context.
+- [`overtorch/_config.py`](overtorch/_config.py) defines memory and prefetch settings.
+- [`overtorch/cli.py`](overtorch/cli.py) provides the launcher for manual and dynamic modes.
 
 ## Installation
 
@@ -61,5 +67,3 @@ For fixed settings, use manual mode. This example sets the minimum offload size 
 ```bash
 overtorch --mode manual --offload-threshold-bytes 100663296 --prefetch-window 2 -- python train.py
 ```
-
-The [autograd implementation](torch/csrc/autograd/saved_variable.cpp) handles activation placement and transfers. The [Python runtime](overtorch/_runtime.py) exposes the training-step context, and the [configuration module](overtorch/_config.py) defines all six settings and their defaults.
