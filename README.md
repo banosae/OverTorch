@@ -18,7 +18,10 @@ We evaluated OverTorch by training **Pangu-Weather**, a global weather forecasti
 
 ## Modified Modules
 
-- [`saved_variable.cpp`](torch/csrc/autograd/saved_variable.cpp) and [`saved_variable.h`](torch/csrc/autograd/saved_variable.h) implement activation offloading, retention, and prefetching in PyTorch's C++ autograd engine.
-- [`overtorch/_runtime.py`](overtorch/_runtime.py) connects each training step to the autograd engine and collects first-iteration measurements in dynamic mode.
-- [`overtorch/_config.py`](overtorch/_config.py) defines the settings and the rules for selecting them from those measurements.
-- [`overtorch/cli.py`](overtorch/cli.py) launches training with manual or dynamic configuration.
+| Module | Role |
+| --- | --- |
+| [`saved_variable.cpp`](torch/csrc/autograd/saved_variable.cpp) | Activation offloading, retention, and prefetching |
+| [`saved_variable.h`](torch/csrc/autograd/saved_variable.h) | Saved activation state in autograd |
+| [`overtorch/_runtime.py`](overtorch/_runtime.py) | Training-step context and first-iteration profiling |
+| [`overtorch/_config.py`](overtorch/_config.py) | Memory budgets, offload threshold, and prefetch settings |
+| [`overtorch/cli.py`](overtorch/cli.py) | Command-line launcher for manual and dynamic modes |
