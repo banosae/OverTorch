@@ -1,6 +1,6 @@
 # OverTorch
 
-*Pattern-Aware Activation Management for Deep Learning Training on HPC Systems*
+*OverTorch: Pattern-Aware Activation Management for Deep Learning Training on HPC Systems \n(Submitted CCGrid'27)*
 
 ## Overview
 
