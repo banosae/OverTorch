@@ -30,6 +30,6 @@ Across the evaluated node counts, PATH achieved second-epoch speedups of up to *
 | --- | --- |
 | [`saved_variable.cpp`](torch/csrc/autograd/saved_variable.cpp) | Activation offloading, retention, and prefetching |
 | [`saved_variable.h`](torch/csrc/autograd/saved_variable.h) | Saved activation state in autograd |
-| [`overtorch/_runtime.py`](overtorch/_runtime.py) | Training-step context and first-iteration profiling |
-| [`overtorch/_config.py`](overtorch/_config.py) | Memory budgets, offload threshold, and prefetch settings |
-| [`overtorch/cli.py`](overtorch/cli.py) | Command-line launcher for manual and dynamic modes |
+| [`_runtime.py`](overtorch/_runtime.py) | Training-step context and first-iteration profiling |
+| [`_config.py`](overtorch/_config.py) | Memory budgets, offload threshold, and prefetch settings |
+| [`cli.py`](overtorch/cli.py) | Command-line launcher for manual and dynamic modes |
